@@ -20,9 +20,11 @@ import android.app.tvsettings.TvSettingsEnums;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.UserHandle;
+import android.provider.Settings;
 
 import androidx.annotation.Keep;
 import androidx.preference.ListPreference;
+import androidx.preference.TwoStatePreference;
 
 import com.android.internal.app.AssistUtils;
 import com.android.tv.settings.R;
@@ -39,6 +41,7 @@ public class ButtonsFragment extends SettingsPreferenceFragment {
             "power_button_long_press_action";
     private static final String KEY_PRESS_VOLUME_UP_AND_DOWN_TO_MUTE =
             "press_volume_up_and_down_to_mute";
+    private static final String KEY_ADVANCED_REBOOT = "advanced_reboot";
 
 
     private static final int LONG_PRESS_POWER_BUTTON_FOR_ASSISTANT = 1;
@@ -47,6 +50,7 @@ public class ButtonsFragment extends SettingsPreferenceFragment {
     private AssistUtils mAssistUtils;
 
     private ListPreference mPowerButtonLongPressAction;
+    private TwoStatePreference mAdvancedReboot;
 
     public static ButtonsFragment newInstance() {
         return new ButtonsFragment();
@@ -78,12 +82,28 @@ public class ButtonsFragment extends SettingsPreferenceFragment {
             getPreferenceScreen().removePreference(mPowerButtonLongPressAction);
         }
 
+        mAdvancedReboot = findPreference(KEY_ADVANCED_REBOOT);
+        mAdvancedReboot.setOnPreferenceChangeListener(
+            (preference, newValue) -> {
+                Settings.Secure.putInt(context.getContentResolver(),
+                        LMOSettings.Secure.ADVANCED_REBOOT, (Boolean) newValue ? 1 : 0);
+                return true;
+            });
+
         findPreference(KEY_PRESS_VOLUME_UP_AND_DOWN_TO_MUTE).setOnPreferenceChangeListener(
             (preference, newValue) -> {
                 Settings.System.putInt(context.getContentResolver(),
                         LMOSettings.System.VOLUME_UP_AND_DOWN_MUTE, (Boolean) newValue ? 1 : 0);
                 return true;
             });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // the two-panel UI keeps this fragment around: show what the setting is now
+        mAdvancedReboot.setChecked(Settings.Secure.getInt(getContext().getContentResolver(),
+                LMOSettings.Secure.ADVANCED_REBOOT, 0) == 1);
     }
 
     private boolean hasAssistant() {

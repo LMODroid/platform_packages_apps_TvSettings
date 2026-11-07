@@ -19,6 +19,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:title="@string/system_buttons">
 
+    <com.android.tv.settings.widget.SwitchWithSoundPreference
+        android:key="advanced_reboot"
+        android:title="@string/advanced_restart_title"
+        android:summary="@string/advanced_restart_summary"
+        android:persistent="false" />
+
     <ListPreference
         android:key="power_button_long_press_action"
         android:order="1"
